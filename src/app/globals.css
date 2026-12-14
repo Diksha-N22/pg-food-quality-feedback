@@ -1,0 +1,70 @@
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: #a7f3d0;
+  color: #0a1727;
+}
+
+.app-surface {
+  background:
+    radial-gradient(1100px 600px at 100% -10%, rgba(16, 185, 129, 0.09), transparent 60%),
+    radial-gradient(900px 500px at -10% 0%, rgba(29, 58, 92, 0.08), transparent 55%),
+    #f6f8fb;
+}
+
+.card {
+  border-radius: 1rem;
+  border: 1px solid rgba(15, 33, 54, 0.08);
+  background-color: #fff;
+  box-shadow:
+    0 1px 2px rgba(10, 23, 39, 0.04),
+    0 12px 30px -22px rgba(10, 23, 39, 0.25);
+}
+
+.focus-ring:focus-visible {
+  outline: 2px solid #10b981;
+  outline-offset: 2px;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-rise {
+  animation: rise 0.35s ease-out both;
+}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PG Food Checker - Student Login</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial}
+body{margin:0;background:#FFF7ED;padding:14px;padding-bottom:40px}
+.top{background:#111827;color:white;padding:16px;border-radius:16px}
+.top h1{margin:0;font-size:22px}
+.top p{margin:6px 0 0;opacity:.85;font-size:13px}
+.card{background:white;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+label{font-weight:700;font-size:13px;display:block;margin:12px 0 6px}
+input,select{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;font-size:15px}
+.btn{width:100%;background:#EA580C;color:white;border:0;padding:14px;border-radius:12px;font-size:16px;font-weight:800;margin-top:16px;cursor:pointer}
+.btn2{background:#111827}
+.btn3{background:#E5E7EB;color:#111827}
+.badge{background:#FEF3C7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.result{border-radius:14px;padding:16px;margin-top:14px;display:none}
+.safe{background:#DCFCE7;border:2px solid #16A34A}
+.caution{background:#FEF9C3;border:2px solid #EAB308}
+.danger{background:#FEE2E2;border:2px solid #DC2626}
+.score{font-size:42px;font-weight:900;line-height:1}
+.small{font-size:13px;color:#4B5563;line-height:1.5}
+img{width:100%;border-radius:12px;margin-top:10px;max-height:240px;object-fit:cover;display:none}
+.chip{display:inline-block;background:#F3F4F6;padding:6px 10px;border-radius:20px;font-size:12px;margin:4px 4px 0 0}
+.hidden{display:none}
+.flex{display:flex;gap:10px}
+.flex button{flex:1}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen">
+<div class="top">
+<h1>🍛 PG Food Quality Checker</h1>
+<p>Bengaluru • AI Based • Student Login</p>
+</div>
+<div class="card">
+<h2 style="margin:0">Student Login</h2>
+<p class="small">Login to check today's PG food. Your checks will be saved.</p>
+<label>Your Full Name *</label>
+<input id="stuName" placeholder="Ex: Priya Sharma">
+<label>Select Your PG *</label>
+<select id="stuPG">
+<option>Sri Sai PG, BTM Layout</option>
+<option>Shree Balaji PG, HSR Layout</option>
+<option>Sunrise PG, Koramangala</option>
+<option>VTU Boys Hostel, Bengaluru</option>
+<option>Other PG - Bengaluru</option>
+</select>
+<label>Phone Number *</label>
+<input id="stuPhone" placeholder="Ex: 98765 43210" inputmode="numeric">
+<label>Today's Meal</label>
+<select id="loginMeal">
+<option>Lunch - Sambar Rice</option>
+<option>Lunch - Veg Biryani</option>
+<option>Dinner - Chapati + Curry</option>
+<option>Breakfast - Idli Sambar</option>
+</select>
+<button class="btn" onclick="doLogin()">Login & Check Today's Food →</button>
+<p class="small" style="text-align:center">Demo: Enter any name + phone. No OTP needed.</p>
+</div>
+<div class="card">
+<h3 style="margin:0">🏆 PG Leaderboard - This Week</h3>
+<table><tr><th>PG</th><th>Score</th><th>Status</th></tr>
+<tr><td>Sunrise PG</td><td><b>88</b></td><td>🟢 Safe</td></tr>
+<tr><td>VTU Hostel</td><td><b>72</b></td><td>🟡 Average</td></tr>
+<tr><td>Sri Sai PG</td><td><b>54</b></td><td>🟡 Caution</td></tr>
+<tr><td>Shree Balaji PG</td><td><b>32</b></td><td>🔴 Unsafe</td></tr></table>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="mainScreen" class="hidden">
+<div class="top">
+<h1 id="welcomeText">Hello, Student 👋</h1>
+<p id="pgText">PG: -</p>
+<p><span class="chip" id="dateChip"></span><span class="chip" id="checkCountChip">Checks: 0</span></p>
+</div>
+
+<div class="card">
+<h3 style="margin:0">📸 1. Upload Today's Food Photo</h3>
+<p class="small">Take photo from camera or gallery. AI will read colour + freshness.</p>
+<input type="file" id="photo" accept="image/*" capture="environment" onchange="previewPhoto(event)">
+<img id="preview">
+<p class="small" id="photoAI">No photo yet. Upload to enable Photo AI.</p>
+</div>
+
+<div class="card">
+<h3 style="margin:0">⭐ 2. Rate Today's Food</h3>
+<label>Smell: <span id="smellVal" class="badge">3</span></label>
+<input type="range" id="smell" min="1" max="5" value="3" oninput="document.getElementById('smellVal').innerText=this.value">
+<label>Look / Colour: <span id="lookVal" class="badge">3</span></label>
+<input type="range" id="look" min="1" max="5" value="3" oninput="document.getElementById('lookVal').innerText=this.value">
+<label>Mess Cleanliness: <span id="cleanVal" class="badge">3</span></label>
+<input type="range" id="clean" min="1" max="5" value="3" oninput="document.getElementById('cleanVal').innerText=this.value">
+<label>Did anyone get stomach pain yesterday?</label>
+<select id="sick">
+<option value="0">No - Nobody got sick</option>
+<option value="1">Yes - 1-2 students got pain</option>
+<option value="2">Yes - 5+ students got pain / fever</option>
+</select>
+<button class="btn" onclick="checkFood()">🔍 CHECK QUALITY WITH AI →</button>
+
+<div id="result" class="result">
+<div class="score" id="scoreText">--</div>
+<div id="statusText" style="font-weight:800;font-size:18px;margin:6px 0"></div>
+<div class="small" id="reasonText"></div>
+<div class="small" id="suggestText" style="margin-top:8px;font-weight:700"></div>
+<div class="small" id="photoReason" style="margin-top:6px"></div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin:0">[STRIPPED 3 bytes] 3. My History</h3>
+<div id="history" class="small">No checks yet.</div>
+<div class="flex">
+<button class="btn btn2" onclick="exportHistory()">Download My Report</button>
+<button class="btn btn3" onclick="logout()">Logout</button>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin:0">📢 Live PG Alert</h3>
+<p class="small" style="background:#FEE2E2;padding:10px;border-radius:10px">🔴 <b>Shree Balaji PG, HSR:</b> 6 students reported stomach pain yesterday.</p>
+<p class="small" style="background:#DCFCE7;padding:10px;border-radius:10px">🟢 <b>Sunrise PG:</b> Fresh for 5 days in a row.</p>
+</div>
+</div>
+
+<script>
+let photoScore = null, photoDetail = "";
+let currentUser = null;
+
+function doLogin(){
+  let name=document.getElementById('stuName').value.trim();
+  let pg=document.getElementById('stuPG').value;
+  let phone=document.getElementById('stuPhone').value.trim();
+  if(!name || !phone){ alert('Please enter your Name and Phone Number'); return; }
+  currentUser={name,pg,phone,meal:document.getElementById('loginMeal').value};
+  localStorage.setItem('pgUser',JSON.stringify(currentUser));
+  showMain();
+}
+function showMain(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('mainScreen').classList.remove('hidden');
+  document.getElementById('welcomeText').innerText='Hello, '+currentUser.name+' 👋';
+  document.getElementById('pgText').innerText='PG: '+currentUser.pg+' • Meal: '+currentUser.meal;
+  document.getElementById('dateChip').innerText=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+  renderHistory();
+  window.scrollTo(0,0);
+}
+function logout(){
+  localStorage.removeItem('pgUser');
+  document.getElementById('mainScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+}
+function previewPhoto(e){
+  let f=e.target.files[0]; if(!f) return;
+  let url=URL.createObjectURL(f);
+  let img=document.getElementById('preview');
+  img.src=url; img.style.display='block';
+  // Simple Photo AI - analyse brightness / darkness using canvas
+  let temp=new Image();
+  temp.onload=function(){
+    let c=document.createElement('canvas'); c.width=50; c.height=50;
+    let ctx=c.getContext('2d'); ctx.drawImage(temp,0,0,50,50);
+    let d=ctx.getImageData(0,0,50,50).data;
+    let r=0,g=0,b=0; for(let i=0;i<d.length;i+=4){r+=d[i];g+=d[i+1];b+=d[i+2];}
+    let n=d.length/4; r/=n; g/=n; b/=n;
+    let brightness=(r+g+b)/3;
+    if(brightness<55){ photoScore=-20; photoDetail='Photo AI: Food looks very dark / burnt - possible spoilage.'; }
+    else if(brightness<85){ photoScore=-10; photoDetail='Photo AI: Food looks dull / oily - medium risk.'; }
+    else { photoScore=8; photoDetail='Photo AI: Food colour looks fresh / bright.'; }
+    document.getElementById('photoAI').innerText=photoDetail+' (Brightness: '+Math.round(brightness)+')';
+  };
+  temp.src=url;
+}
+function checkFood(){
+  let smell=+document.getElementById('smell').value;
+  let look=+document.getElementById('look').value;
+  let clean=+document.getElementById('clean').value;
+  let sick=+document.getElementById('sick').value;
+  let base=(smell*8+look*6+clean*6);
+  let penalty=sick==2?30:sick==1?12:0;
+  let photoAdj=photoScore||0;
+  let score=Math.max(5,Math.min(100,Math.round(base-penalty+photoAdj)));
+  if(smell<=2) score=Math.min(score,35);
+
+  let res=document.getElementById('result');
+  res.style.display='block';
+  let cls,status,reason,suggest;
+  if(score>=75){cls='safe';status='🟢 SAFE TO EAT';reason=`Smell ${smell}/5, Look ${look}/5, Cleanliness ${clean}/5. No major complaints.`;suggest='Suggestion: You can eat. Drink water after food.';}
+  else if(score>=50){cls='caution';status='🟡 EAT WITH CAUTION';reason=`Smell ${smell}/5, Look ${look}/5, Cleanliness ${clean}/5. Food is average.`;suggest='Suggestion: Eat half, eat curd rice, avoid curry if smell is bad.';}
+  else{cls='danger';status='🔴 DON\'T EAT - UNSAFE';reason=`Smell ${smell}/5, Look ${look}/5, Cleanliness ${clean}/5. ${sick==2?'5+ students got sick yesterday - High Risk!':sick==1?'Some students got sick.':'Very low smell/look score.'}`;suggest='Suggestion: Do NOT eat. Eat outside / Fruits / Curd rice. Inform PG owner.';}
+  res.className='result '+cls;
+  document.getElementById('scoreText').innerText=score+' / 100';
+  document.getElementById('statusText').innerText=status;
+  document.getElementById('reasonText').innerText=reason;
+  document.getElementById('suggestText').innerText=suggest;
+  document.getElementById('photoReason').innerText=photoDetail||'Photo AI: No photo uploaded, score based on ratings only.';
+  res.scrollIntoView({behavior:'smooth'});
+
+  let hist=JSON.parse(localStorage.getItem('pgHistory')||'[]');
+  hist.unshift({time:new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'numeric',hour12:true}),name:currentUser.name,pg:currentUser.pg,meal:currentUser.meal,score,status});
+  localStorage.setItem('pgHistory',JSON.stringify(hist));
+  renderHistory();
+}
+function renderHistory(){
+  let hist=JSON.parse(localStorage.getItem('pgHistory')||'[]');
+  document.getElementById('checkCountChip').innerText='Checks: '+hist.length;
+  let h=document.getElementById('history');
+  if(!hist.length){h.innerHTML='No checks yet.';return;}
+  h.innerHTML=hist.map(x=>`${x.score>=75?'🟢':x.score>=50?'🟡':'🔴'} ${x.time} - ${x.meal} - Score ${x.score} - ${x.status}`).join('<br>');
+}
+function exportHistory(){
+  let hist=JSON.parse(localStorage.getItem('pgHistory')||'[]');
+  if(!hist.length){alert('No history yet. Check food first.');return;}
+  let txt='PG Food Quality Checker - Report for '+currentUser.name+'\nPG: '+currentUser.pg+'\n\n'+hist.map(x=>`${x.time} | ${x.meal} | Score ${x.score} | ${x.status}`).join('\n');
+  let blob=new Blob([txt],{type:'text/plain'}); let a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pg-food-report.txt'; a.click();
+}
+window.onload=function(){
+  let saved=localStorage.getItem('pgUser');
+  if(saved){ currentUser=JSON.parse(saved); document.getElementById('stuName').value=currentUser.name; document.getElementById('stuPG').value=currentUser.pg; document.getElementById('stuPhone').value=currentUser.phone; showMain(); }
+}
+</script>
+</body>
+</html>

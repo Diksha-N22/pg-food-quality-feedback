@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PG Food Quality Checker - Bengaluru</title>
+<style>
+*{box-sizing:border-box;font-family:Inter,system-ui,Arial}
+body{margin:0;background:#FFF7ED;padding:14px}
+.top{background:#111827;color:white;padding:16px;border-radius:16px}
+.top h1{margin:0;font-size:22px}
+.top p{margin:6px 0 0;opacity:.8;font-size:13px}
+.card{background:white;border-radius:16px;padding:16px;margin-top:14px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
+label{font-weight:700;font-size:13px;display:block;margin:12px 0 6px}
+select,input{width:100%;padding:12px;border:1px solid #E5E7EB;border-radius:10px;font-size:15px}
+.range-row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+input[type=range]{flex:1}
+.badge{background:#FEF3C7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:700}
+.btn{width:100%;background:#EA580C;color:white;border:0;padding:14px;border-radius:12px;font-size:16px;font-weight:800;margin-top:16px;cursor:pointer}
+.result{border-radius:14px;padding:16px;margin-top:14px;display:none}
+.safe{background:#DCFCE7;border:2px solid #16A34A}
+.caution{background:#FEF9C3;border:2px solid #EAB308}
+.danger{background:#FEE2E2;border:2px solid #DC2626}
+.score{font-size:42px;font-weight:900;line-height:1}
+.small{font-size:13px;color:#4B5563;line-height:1.5}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:10px}
+th,td{padding:8px;border-bottom:1px solid #eee;text-align:left}
+img{width:100%;border-radius:12px;margin-top:10px;max-height:220px;object-fit:cover;display:none}
+.chip{display:inline-block;background:#F3F4F6;padding:6px 10px;border-radius:20px;font-size:12px;margin:4px 4px 0 0}
+</style>
+</head>
+<body>
+
+<div class="top">
+<h1>🍛 PG Food Quality Checker</h1>
+<p>Bengaluru • Is Today's Mess Food Safe To Eat? • AI Based</p>
+<p><span class="chip">📍 BTM Layout</span><span class="chip">📍 HSR Layout</span><span class="chip">📍 Koramangala</span></p>
+</div>
+
+<div class="card">
+<label>1. Select Your PG</label>
+<select id="pg">
+<option>Sri Sai PG, BTM Layout</option>
+<option>Shree Balaji PG, HSR Layout</option>
+<option>Sunrise PG, Koramangala</option>
+<option>VTU Boys Hostel, Bengaluru</option>
+</select>
+
+<label>2. Today's Meal</label>
+<select id="meal">
+<option>Lunch - Sambar Rice</option>
+<option>Lunch - Veg Biryani</option>
+<option>Dinner - Chapati + Curry</option>
+<option>Breakfast - Idli Sambar</option>
+</select>
+
+<label>3. Upload Food Photo</label>
+<input type="file" id="photo" accept="image/*" onchange="previewPhoto(event)">
+<img id="preview">
+
+<label>4. Smell Rating (1 = Very Bad, 5 = Fresh) : <span id="smellVal" class="badge">3</span></label>
+<div class="range-row"><span>🤢</span><input type="range" id="smell" min="1" max="5" value="3" oninput="document.getElementById('smellVal').innerText=this.value"><span>😋</span></div>
+
+<label>5. Look / Colour Rating : <span id="lookVal" class="badge">3</span></label>
+<div class="range-row"><span>⬛</span><input type="range" id="look" min="1" max="5" value="3" oninput="document.getElementById('lookVal').innerText=this.value"><span>✨</span></div>
+
+<label>6. Mess Cleanliness : <span id="cleanVal" class="badge">3</span></label>
+<div class="range-row"><span>🦠</span><input type="range" id="clean" min="1" max="5" value="3" oninput="document.getElementById('cleanVal').innerText=this.value"><span>🧼</span></div>
+
+<label>7. Did anyone get stomach pain yesterday?</label>
+<select id="sick">
+<option value="0">No - Nobody got sick</option>
+<option value="1">Yes - 1-2 students got pain</option>
+<option value="2">Yes - 5+ students got pain / fever</option>
+</select>
+
+<button class="btn" onclick="checkFood()">🔍 CHECK WITH AI →</button>
+
+<div id="result" class="result">
+<div class="score" id="scoreText">--</div>
+<div id="statusText" style="font-weight:800;font-size:18px;margin:6px 0"></div>
+<div class="small" id="reasonText"></div>
+<div class="small" id="suggestText" style="margin-top:8px;font-weight:700"></div>
+</div>
+</div>
+
+<div class="card">
+<h3 style="margin:0">🏆 PG Leaderboard - This Week</h3>
+<p class="small">Based on student ratings + AI score</p>
+<table>
+<tr><th>PG Name</th><th>AI Score</th><th>Status</th></tr>
+<tr><td>Sunrise PG, Koramangala</td><td><b>88</b></td><td>🟢 Safe</td></tr>
+<tr><td>VTU Boys Hostel</td><td><b>72</b></td><td>🟡 Average</td></tr>
+<tr><td>Sri Sai PG, BTM</td><td><b>54</b></td><td>🟡 Caution</td></tr>
+<tr><td>Shree Balaji PG, HSR</td><td><b>32</b></td><td>🔴 Unsafe</td></tr>
+</table>
+</div>
+
+<div class="card">
+<h3 style="margin:0">📢 Live Alerts</h3>
+<p class="small" style="background:#FEE2E2;padding:10px;border-radius:10px">🔴 <b>Shree Balaji PG, HSR:</b> 6 students reported stomach pain yesterday. Don't eat lunch today.</p>
+<p class="small" style="background:#DCFCE7;padding:10px;border-radius:10px">🟢 <b>Sunrise PG:</b> Food was fresh for 5 days in a row. Safe to eat.</p>
+</div>
+
+<div class="card">
+<h3 style="margin:0">  history - Your Last Checks</h3>
+<div id="history" class="small">No checks yet. Check today's food above.</div>
+</div>
+
+<script>
+function previewPhoto(e){
+  let f=e.target.files[0]; if(!f) return;
+  let url=URL.createObjectURL(f);
+  let img=document.getElementById('preview');
+  img.src=url; img.style.display='block';
+}
+function checkFood(){
+  let smell=+document.getElementById('smell').value;
+  let look=+document.getElementById('look').value;
+  let clean=+document.getElementById('clean').value;
+  let sick=+document.getElementById('sick').value;
+  let pg=document.getElementById('pg').value;
+  let meal=document.getElementById('meal').value;
+
+  // AI MODEL - Weighted Score
+  // Smell 40%, Look 30%, Cleanliness 30%, Sick penalty
+  let base = (smell*8 + look*6 + clean*6); // max 100
+  let penalty = sick==2 ? 30 : sick==1 ? 12 : 0;
+  let score = Math.max(5, Math.min(100, Math.round(base - penalty)));
+  // If smell very bad, auto danger
+  if(smell<=2) score = Math.min(score, 35);
+
+  let res=document.getElementById('result');
+  let scoreText=document.getElementById('scoreText');
+  let statusText=document.getElementById('statusText');
+  let reasonText=document.getElementById('reasonText');
+  let suggestText=document.getElementById('suggestText');
+  res.style.display='block';
+
+  let status, reason, suggest, cls;
+  if(score>=75){ cls='safe'; status='🟢 SAFE TO EAT'; reason=`PG: ${pg} | Meal: ${meal} | Smell ${smell}/5, Look ${look}/5, Cleanliness ${clean}/5. No major complaints yesterday. Colour and smell are fresh.`; suggest='Suggestion: You can eat. Drink water after food.'; }
+  else if(score>=50){ cls='caution'; status='🟡 EAT WITH CAUTION'; reason=`PG: ${pg} | Meal: ${meal} | Smell ${smell}/5, Look ${look}/5, Cleanliness ${clean}/5. Food is average. Some risk.`; suggest='Suggestion: Eat only half, eat curd rice, avoid curry if it smells bad.'; }
+  else { cls='danger'; status='🔴 DON\'T EAT - UNSAFE'; reason=`PG: ${pg} | Meal: ${meal} | Smell ${smell}/5, Look ${look}/5, Cleanliness ${clean}/5. ${sick==2?'6+ students got sick yesterday - High Risk!':sick==1?'Some students got sick yesterday.': 'Very low smell/look score.'}`; suggest='Suggestion: Do NOT eat today. Eat outside / Curd rice / Fruits. Inform PG owner.'; }
+
+  res.className='result '+cls;
+  scoreText.innerText=score+' / 100';
+  statusText.innerText=status;
+  reasonText.innerText=reason;
+  suggestText.innerText=suggest;
+  res.scrollIntoView({behavior:'smooth'});
+
+  let h=document.getElementById('history');
+  let time=new Date().toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'numeric',hour12:true});
+  let emoji=score>=75?'🟢':score>=50?'🟡':'🔴';
+  h.innerHTML=`${emoji} ${time} - ${meal} - Score ${score} - ${status}<br>`+h.innerHTML;
+}
+</script>
+</body>
+</html>
