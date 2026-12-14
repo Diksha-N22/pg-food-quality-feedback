@@ -1,4 +1,4 @@
-import sharp, { type Metadata, type Sharp } from "sharp";
+import type { Metadata, Sharp } from "sharp";
 import { ALLOWED_IMAGE_MIME, MAX_IMAGE_BYTES } from "@/lib/validation";
 
 /**
@@ -160,6 +160,13 @@ export async function analyzeFoodImage(
     throw new ImageValidationError(`Images must be smaller than ${MAX_IMAGE_BYTES / (1024 * 1024)} MB.`);
   }
   if (buffer.length === 0) throw new ImageValidationError("The uploaded image is empty.");
+
+  let sharp: typeof import("sharp").default;
+  try {
+    sharp = (await import("sharp")).default;
+  } catch {
+    throw new ImageValidationError("Image analysis is unavailable on this server because the image-processing runtime could not be loaded.");
+  }
 
   let pipeline: Sharp;
   let metadata: Metadata;

@@ -96,7 +96,9 @@ export function GoogleSignIn({
       };
     }
 
-    setStatus("loading");
+    queueMicrotask(() => {
+      if (!cancelled) setStatus("loading");
+    });
     const script = document.createElement("script");
     script.id = SCRIPT_ID;
     script.src = "https://accounts.google.com/gsi/client";

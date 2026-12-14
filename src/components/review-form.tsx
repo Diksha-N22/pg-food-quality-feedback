@@ -97,7 +97,13 @@ function StarInput({
 }
 
 export function ReviewForm({ studentName, roomNo }: { studentName: string; roomNo?: string | null }) {
-  const [mealType, setMealType] = useState<Meal>("lunch");
+  const getCurrentMeal = (): Meal => {
+    const hour = new Date().getHours();
+    if (hour < 11) return "breakfast";
+    if (hour < 17) return "lunch";
+    return "dinner";
+  };
+  const [mealType, setMealType] = useState<Meal>(getCurrentMeal);
   const [reviewDate, setReviewDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [ratings, setRatings] = useState<Ratings>({ taste: 0, freshness: 0, quantity: 0, cleanliness: 0, overall: 0 });
   const [comment, setComment] = useState("");
@@ -114,30 +120,25 @@ export function ReviewForm({ studentName, roomNo }: { studentName: string; roomN
   const cameraRef = useRef<HTMLInputElement | null>(null);
   const galleryRef = useRef<HTMLInputElement | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
+  const previewUrlRef = useRef<string | null>(null);
 
   useEffect(() => {
-    const hour = new Date().getHours();
-    if (hour < 11) setMealType("breakfast");
-    else if (hour < 17) setMealType("lunch");
-    else setMealType("dinner");
+    return () => {
+      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
+    };
   }, []);
-
-  useEffect(() => {
-    if (!file) {
-      setPreviewUrl(null);
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreviewUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
 
   const total = MEALS.length;
 
   function chooseFile(selected: File | null) {
     setFileError(null);
+    if (previewUrlRef.current) {
+      URL.revokeObjectURL(previewUrlRef.current);
+      previewUrlRef.current = null;
+    }
+    setFile(null);
+    setPreviewUrl(null);
     if (!selected) {
-      setFile(null);
       return;
     }
     if (!["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(selected.type)) {
@@ -148,7 +149,10 @@ export function ReviewForm({ studentName, roomNo }: { studentName: string; roomN
       setFileError(`Image must be smaller than ${MAX_IMAGE_MB} MB.`);
       return;
     }
+    const previewUrl = URL.createObjectURL(selected);
+    previewUrlRef.current = previewUrl;
     setFile(selected);
+    setPreviewUrl(previewUrl);
   }
 
   async function submit(event: React.FormEvent) {
