@@ -102,7 +102,7 @@ pg-food-quality-checker/
 
 | Table | Key columns | Relationships |
 | --- | --- | --- |
-| `students` | id, name, email (unique), password_hash, room_no, phone, auth_provider (password / google / gmail_quick), is_demo | 1→many reviews / complaints / images |
+| `students` | id, name, email (unique), password_hash, room_no, phone, auth_provider (password / google / legacy gmail_quick), is_demo | 1→many reviews / complaints / images |
 | `admins` | id, name, email (unique), password_hash, role | Owner authentication |
 | `sessions` | id = sha256(token), user_id, role, expires_at | Polymorphic session (student or admin) |
 | `food_reviews` | id, student_id→students, meal_type, review_date, taste/freshness/quantity/cleanliness/overall, comment, suggestions, sentiment, sentiment_confidence, primary_category, complaint_flagged, ai_model_version, is_demo | → student; 1→many images, AI rows, complaints |
@@ -200,19 +200,13 @@ A step-by-step operating guide (student photo capture, owner dashboard tour, Gma
 
 ### Signing in with a Gmail account
 
-**Option A — available now (no Google setup):** on the sign-in page, type your Gmail address into **Continue with your
-Gmail address** and press Continue. A student account is created/reused instantly and you land on the feedback dashboard.
-This "instant access" mode (`/api/auth/gmail-quick`) only ever creates student accounts, refuses owner addresses,
-throttles repeated attempts, and switches itself off automatically when `GOOGLE_CLIENT_ID` is configured (or when
-`DEMO_SIGNIN=off`). It is clearly labelled demo mode: it validates the address format, not mailbox ownership. Classic
-email + password registration is also available and Gmail addresses work there too.
-
-**Option B — one-tap "Continue with Google":** the integration is already implemented
-(`src/lib/google.ts`, `/api/auth/google`, `/api/auth/google/config`, `src/components/google-signin.tsx`) and stays hidden
-until credentials exist:
+**Continue with Google:** the account picker integration is implemented
+(`src/lib/google.ts`, `/api/auth/google`, `/api/auth/google/config`, `src/components/google-signin.tsx`). A site cannot
+read the Google accounts connected to a computer while someone types; users select an account through Google's picker.
+Configure a Client ID to enable it:
 
 ```bash
-# .env — add both, then restart the app
+# .env.local — add the Client ID, then restart the app
 GOOGLE_CLIENT_ID=xxxxxxxxxxxx.apps.googleusercontent.com
 GOOGLE_OWNER_EMAIL=owner@gmail.com   # optional: this Google address gets owner access
 ```
@@ -222,7 +216,7 @@ GOOGLE_OWNER_EMAIL=owner@gmail.com   # optional: this Google address gets owner 
 2. **Credentials → Create credentials → OAuth client ID → Web application.**
 3. Authorised JavaScript origins: `http://localhost:3000` and the deployed preview origin (no redirect URI is needed — the
    flow uses Google Identity Services ID tokens).
-4. Paste the client ID into `GOOGLE_CLIENT_ID` and restart. The Google button then renders on `/login` and `/register`.
+4. Paste the client ID into `GOOGLE_CLIENT_ID` and restart. The Google account-picker button then works on `/login` and `/register`.
 
 Server-side verification calls Google's `tokeninfo` endpoint, pins the token audience to `GOOGLE_CLIENT_ID`, requires a
 verified email and a valid issuer, then finds or creates the matching student account (or signs in the owner when the email
@@ -303,8 +297,7 @@ summaries, model card with confusion matrix and limitations.
 1. Provision PostgreSQL; set `DATABASE_URL` and optional `ADMIN_EMAIL` / `ADMIN_PASSWORD`.
 2. `npx drizzle-kit push` to create/update tables.
 3. `npm ci && npm run build && npm start` (or deploy the repository to Vercel with the same environment variables).
-4. Put the service behind HTTPS and set `COOKIE_SECURE=true`. Set `DEMO_SIGNIN=off` to disable instant Gmail access
-   (recommended once Google OAuth is configured or real student accounts exist).
+4. Put the service behind HTTPS and set `COOKIE_SECURE=true`.
 5. Sign in as owner, verify `/api/health`, then load or clear sample data as appropriate.
 6. For a college demonstration, take screenshots of: overview KPIs, review submission confirmation, AI insights model
    card, flagged photo gallery and a downloaded report.
