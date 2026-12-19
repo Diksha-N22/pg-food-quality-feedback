@@ -5,14 +5,11 @@ import { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/icons";
 import { GoogleSignIn } from "@/components/google-signin";
-import { GmailQuickSignIn } from "@/components/gmail-quick-signin";
-
-type Mode = "login" | "register";
 
 const inputClass =
   "w-full rounded-xl border border-navy-200 bg-white px-3.5 py-2.5 text-sm text-navy-900 placeholder:text-navy-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20";
 
-type GoogleConfig = { enabled: boolean; clientId: string; origin?: string; quickSignIn?: boolean };
+type GoogleConfig = { enabled: boolean; clientId: string };
 
 export function LoginForm({
   initialRole = "student",
@@ -51,28 +48,10 @@ export function LoginForm({
     }
   }
 
-  function fillDemo(kind: "student" | "admin") {
-    setRole(kind);
-    if (kind === "admin") {
-      setEmail("admin@messpulse.pg");
-      setPassword("Admin@12345");
-    } else {
-      setEmail("student@messpulse.pg");
-      setPassword("Student@12345");
-    }
-    setError(null);
-  }
-
   return (
     <div>
       <div className="mb-4 space-y-3">
-        {google.enabled ? (
-          <GoogleSignIn enabled clientId={google.clientId} nextPath={nextPath} />
-        ) : google.quickSignIn === false ? (
-          <GoogleSignIn enabled={false} clientId="" nextPath={nextPath} />
-        ) : (
-          <GmailQuickSignIn nextPath={nextPath} origin={google.origin} />
-        )}
+        <GoogleSignIn enabled={google.enabled} clientId={google.clientId} nextPath={nextPath} />
         <div className="flex items-center gap-2">
           <span className="h-px flex-1 bg-navy-100" />
           <span className="text-[10px] font-semibold uppercase tracking-wider text-navy-300">or use email & password</span>
@@ -102,6 +81,7 @@ export function LoginForm({
           </label>
           <input
             id="email"
+            name="email"
             type="email"
             required
             autoComplete="email"
@@ -140,36 +120,6 @@ export function LoginForm({
           <Icon name="arrow" className="h-4 w-4" />
         </button>
       </form>
-
-      <div className="mt-5 rounded-xl border border-navy-100 bg-navy-50/60 p-3">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-navy-500">Demo accounts</p>
-        <div className="mt-2 grid gap-2">
-          <button
-            type="button"
-            onClick={() => fillDemo("student")}
-            className="focus-ring flex items-center justify-between rounded-lg bg-white px-3 py-2 text-left text-[11px] text-navy-600 ring-1 ring-navy-100 hover:ring-brand-300"
-          >
-            <span>
-              <span className="font-semibold text-navy-800">Student</span> · student@messpulse.pg
-            </span>
-            <span className="font-mono text-[10px]">Student@12345</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => fillDemo("admin")}
-            className="focus-ring flex items-center justify-between rounded-lg bg-white px-3 py-2 text-left text-[11px] text-navy-600 ring-1 ring-navy-100 hover:ring-brand-300"
-          >
-            <span>
-              <span className="font-semibold text-navy-800">Owner</span> · admin@messpulse.pg
-            </span>
-            <span className="font-mono text-[10px]">Admin@12345</span>
-          </button>
-        </div>
-        <p className="mt-2 text-[10px] leading-relaxed text-navy-400">
-          Demo data is generated through the real AI pipeline and is labelled in the owner dashboard. You can remove it at
-          any time.
-        </p>
-      </div>
 
       <p className="mt-5 text-center text-xs text-navy-400">
         New student?{" "}
@@ -218,13 +168,7 @@ export function RegisterForm({ google = { enabled: false, clientId: "" } }: { go
 
   return (
     <form onSubmit={submit} className="space-y-3.5">
-      {google.enabled ? (
-        <GoogleSignIn enabled clientId={google.clientId} />
-      ) : google.quickSignIn === false ? (
-        <GoogleSignIn enabled={false} clientId="" />
-      ) : (
-        <GmailQuickSignIn origin={google.origin} />
-      )}
+      <GoogleSignIn enabled={google.enabled} clientId={google.clientId} />
       <div className="flex items-center gap-2">
         <span className="h-px flex-1 bg-navy-100" />
         <span className="text-[10px] font-semibold uppercase tracking-wider text-navy-300">or register with email</span>

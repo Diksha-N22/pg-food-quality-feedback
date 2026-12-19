@@ -18,8 +18,8 @@ import { errorMessage } from "@/lib/validation";
  *   GOOGLE_CLIENT_ID=xxxxxxxx.apps.googleusercontent.com
  *   GOOGLE_OWNER_EMAIL=owner@gmail.com   (optional: grants this address owner access)
  *
- * Without these variables the buttons stay hidden and students use email + password
- * (a Gmail address works there too).
+ * Without these variables the account picker is unavailable and students use email
+ * + password (a Gmail address works there too).
  */
 
 export function getGoogleConfig() {

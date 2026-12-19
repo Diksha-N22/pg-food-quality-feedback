@@ -161,57 +161,38 @@ export default async function GuidePage() {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <p className="text-sm font-bold text-navy-900">Signing in with your Gmail account</p>
-              <p className="text-[11px] text-navy-400">Two options — the first works right now, the second gives the one-tap Google button.</p>
+              <p className="text-[11px] text-navy-400">Use Google to choose a verified account; the app cannot read PC accounts while you type.</p>
             </div>
             <Icon name="shield" className="h-5 w-5 text-brand-600" />
           </div>
 
-          <div className="mt-3 grid gap-3 md:grid-cols-2">
-            <div className="rounded-xl border border-brand-100 bg-brand-50/60 p-3">
-              <p className="text-[11px] font-semibold text-brand-900">Option A · Gmail address, no password (available now, demo mode)</p>
-              <ol className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-brand-900/80">
-                <li>1. Open <span className="font-semibold">Sign in</span>.</li>
-                <li>2. Type your Gmail address in the green <span className="font-semibold">Continue with your Gmail address</span> box and press Continue.</li>
-                <li>3. A student account is created instantly (or reused) and you land on the feedback dashboard.</li>
-              </ol>
-              <p className="mt-2 text-[10px] text-brand-900/70">
-                No email is sent, so no verification mail is required. This mode proves the address format, not mailbox
-                ownership — it can only create student accounts and is disabled automatically once real Google OAuth is
-                configured. Prefer the email + password form if you want a password login.
-              </p>
-            </div>
-
+          <div className="mt-3">
             <div className="rounded-xl border border-navy-100 bg-navy-50/50 p-3">
-              <p className="text-[11px] font-semibold text-navy-800">Option B · one-tap “Continue with Google”</p>
+              <p className="text-[11px] font-semibold text-navy-800">Continue with Google</p>
               <p className="mt-1 text-[11px] leading-relaxed text-navy-600">
-                This needs a Google OAuth Client ID owned by the PG administration, so it is a deployment setting rather than
-                something a student can switch on. Status here:{" "}
-                <span className="font-semibold">{google.enabled ? "enabled — the Google button is shown on the sign-in page." : "not configured, so the Google button is hidden."}</span>
+                The account picker needs a Google OAuth Client ID configured by the PG administration. Status here:{" "}
+                <span className="font-semibold">{google.enabled ? "enabled — choose an account from the Google button on sign-in." : "not configured yet; email and password sign-in remain available."}</span>
               </p>
               <ol className="mt-2 space-y-1 text-[11px] leading-relaxed text-navy-600">
                 <li>1. In Google Cloud Console create/select a project → OAuth consent screen (External, add yourself as a test user).</li>
                 <li>2. Credentials → Create credentials → OAuth client ID → Web application.</li>
                 <li>3. Add authorised JavaScript origins: <span className="font-mono text-[10px]">http://localhost:3000</span> and this deployment&apos;s preview URL.</li>
                 <li>4. Add environment variables and restart: <span className="font-mono text-[10px]">GOOGLE_CLIENT_ID=…apps.googleusercontent.com</span> and, to give your Gmail owner access, <span className="font-mono text-[10px]">GOOGLE_OWNER_EMAIL=you@gmail.com</span>.</li>
-                <li>5. Reload this page: the Google button appears on both the sign-in and registration screens.</li>
+                <li>5. Reload this page and select your account with the Google button on sign-in or registration.</li>
               </ol>
             </div>
           </div>
           <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50/80 p-3">
             <p className="text-[11px] font-bold text-amber-900">“Continue with Google” does nothing / shows an error?</p>
             <p className="mt-1 text-[11px] leading-relaxed text-amber-900/85">
-              That button only works after the PG adds a Google OAuth Client ID. The most common causes are:
+              Google account selection only works after the PG adds a Google OAuth Client ID. The most common causes are:
             </p>
             <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-amber-900/85">
-              <li>• <span className="font-semibold">No client ID configured</span> — the button is then hidden and the Gmail box above is shown instead.</li>
+              <li>• <span className="font-semibold">No client ID configured</span> — use email and password sign-in until the PG configures Google.</li>
               <li>• <span className="font-semibold">Origin not authorised</span> — add this deployment&apos;s exact origin (including https://) to the OAuth client&apos;s Authorized JavaScript origins. The sign-in page can copy the exact value for you.</li>
               <li>• <span className="font-semibold">Consent screen in “Testing”</span> — add your Gmail address under Test users, or publish the app.</li>
               <li>• <span className="font-semibold">Popups or third-party cookies blocked</span> — allow them for this site, or try a normal (non-incognito) window.</li>
             </ul>
-            <p className="mt-1.5 text-[11px] leading-relaxed text-amber-900/85">
-              Meanwhile you can always use <span className="font-semibold">Continue with your Gmail address</span> on the sign-in
-              page: it signs you in instantly and shows the feedback dashboard.
-            </p>
           </div>
 
           <Notice tone="info" title="Security model">

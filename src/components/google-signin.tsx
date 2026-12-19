@@ -123,8 +123,8 @@ export function GoogleSignIn({
           Sign in with Gmail — how to enable one-tap Google
         </summary>
         <p className="mt-2">
-          Google sign-in is not configured on this deployment yet, so the Google button is hidden. You can still use your
-          Gmail address with a password below (for example <span className="font-mono">you@gmail.com</span>).
+          Google account selection is unavailable until a Client ID is configured. You can still sign in with your email
+          address and password below (a Gmail address works too).
         </p>
         <p className="mt-2">
           For one-tap Google, set <span className="font-mono">GOOGLE_CLIENT_ID</span> in the environment and restart. Full

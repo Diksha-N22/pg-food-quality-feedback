@@ -1,5 +1,4 @@
 import { getGoogleConfig } from "@/lib/google";
-import { isQuickGmailSignInEnabled } from "@/lib/gmail-quick";
 
 export const dynamic = "force-dynamic";
 
@@ -15,6 +14,5 @@ export async function GET(request: Request) {
     enabled,
     clientId: enabled ? clientId : "",
     origin,
-    quickSignIn: isQuickGmailSignInEnabled(),
   });
 }

@@ -6,8 +6,6 @@ import { LoginForm } from "@/components/auth-forms";
 import { Icon } from "@/components/icons";
 import { getCurrentUser } from "@/lib/auth";
 import { getGoogleConfig } from "@/lib/google";
-import { isQuickGmailSignInEnabled } from "@/lib/gmail-quick";
-import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 
@@ -23,14 +21,9 @@ export default async function LoginPage({
   const params = await searchParams;
   const role = params.role === "admin" ? "admin" : "student";
   const config = getGoogleConfig();
-  const headerList = await headers();
-  const host = headerList.get("host") ?? "localhost:3000";
-  const proto = headerList.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   const google = {
     enabled: config.enabled,
     clientId: config.clientId,
-    origin: `${proto}://${host}`,
-    quickSignIn: isQuickGmailSignInEnabled(),
   };
 
   return (
@@ -85,8 +78,8 @@ export default async function LoginPage({
           <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-brand-600">Welcome back</p>
           <h2 className="mt-1 text-2xl font-bold tracking-tight text-navy-900">Sign in to MessPulse</h2>
           <p className="mb-6 mt-1 text-xs text-navy-400">
-            Students rate meals, the PG owner monitors quality. Use the Gmail box below for instant access, the demo
-            accounts, or your own email and password.
+            Students rate meals, the PG owner monitors quality. Choose a Gmail account with Google sign-in, or use your
+            email and password.
           </p>
           <LoginForm initialRole={role} nextPath={params.next} google={google} />
         </div>

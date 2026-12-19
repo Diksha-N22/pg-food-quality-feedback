@@ -6,8 +6,6 @@ import { Icon } from "@/components/icons";
 import { Card } from "@/components/ui";
 import { getCurrentUser } from "@/lib/auth";
 import { getGoogleConfig } from "@/lib/google";
-import { isQuickGmailSignInEnabled } from "@/lib/gmail-quick";
-import { headers } from "next/headers";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Student registration · MessPulse" };
@@ -16,14 +14,9 @@ export default async function RegisterPage() {
   const user = await getCurrentUser();
   if (user) redirect(user.role === "admin" ? "/admin" : "/student");
   const config = getGoogleConfig();
-  const headerList = await headers();
-  const host = headerList.get("host") ?? "localhost:3000";
-  const proto = headerList.get("x-forwarded-proto") ?? (host.startsWith("localhost") || host.startsWith("127.") ? "http" : "https");
   const google = {
     enabled: config.enabled,
     clientId: config.clientId,
-    origin: `${proto}://${host}`,
-    quickSignIn: isQuickGmailSignInEnabled(),
   };
 
   return (
